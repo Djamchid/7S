@@ -1,0 +1,76 @@
+﻿@echo off
+setlocal ENABLEDELAYEDEXPANSION
+
+REM ==========================
+REM 1) Verifier le parametre
+REM ==========================
+if "%~1"=="" goto :usage
+
+set "REPO=%~1"
+
+REM ==========================
+REM 2) Recuperer le login GitHub
+REM ==========================
+for /f "usebackq delims=" %%i in (`gh api user -q ".login"`) do set "OWNER=%%i"
+
+if not defined OWNER goto :no_gh
+
+echo Depot GitHub detecte : %OWNER%/%REPO%
+
+REM ==========================
+REM 3) Creer le repertoire local
+REM ==========================
+mkdir "%REPO%"
+cd "%REPO%" || goto :eof
+
+git init
+
+REM ==========================
+REM 4) Creer index.html avec le presse-papier (meme vide)
+REM ==========================
+powershell -Command "Get-Clipboard | Out-File -Encoding utf8 index.html"
+
+git add index.html
+git commit -m "Initial commit"
+
+git branch -M main
+
+REM ==========================
+REM 5) Creer le depot GitHub et pousser main
+REM ==========================
+gh repo create "%OWNER%/%REPO%" --public --source=. --remote=origin --push
+if errorlevel 1 goto :gh_error
+
+REM ==========================
+REM 6) Activer GitHub Pages sur main
+REM ==========================
+echo Activation de GitHub Pages sur la branche main...
+
+REM Tentative de creation
+gh api -X POST "repos/%OWNER%/%REPO%/pages" -f "source[branch]=main" -f "source[path]=/"
+
+REM Si echec (deja actif), on met a jour
+if errorlevel 1 (
+  gh api -X PUT "repos/%OWNER%/%REPO%/pages" -f "source[branch]=main" -f "source[path]=/"
+)
+
+REM ==========================
+REM 7) Ouvrir l'onglet Actions du depot
+REM ==========================
+start "" "https://github.com/%OWNER%/%REPO%/actions"
+
+goto :eof
+
+:usage
+echo Usage: %~nx0 nom-du-depot
+exit /b 1
+
+:no_gh
+echo Erreur: impossible de recuperer le login GitHub.
+echo Verifie que gh est installe et que tu es connecte:  gh auth login
+exit /b 1
+
+:gh_error
+echo Erreur pendant gh repo create ou le push initial.
+exit /b 1
+
