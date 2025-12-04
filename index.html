@@ -1,76 +1,1123 @@
-﻿@echo off
-setlocal ENABLEDELAYEDEXPANSION
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>七つのS - Les 7S du Rangement Japonais</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-REM ==========================
-REM 1) Verifier le parametre
-REM ==========================
-if "%~1"=="" goto :usage
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #FAFAFA 0%, #F5F5F5 100%);
+            font-family: 'Crimson Text', serif;
+            position: relative;
+            overflow-x: hidden;
+        }
 
-set "REPO=%~1"
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(220, 20, 60, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 107, 107, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(78, 205, 196, 0.02) 0%, transparent 50%);
+            pointer-events: none;
+        }
 
-REM ==========================
-REM 2) Recuperer le login GitHub
-REM ==========================
-for /f "usebackq delims=" %%i in (`gh api user -q ".login"`) do set "OWNER=%%i"
+        .header {
+            padding: 3rem 2rem;
+            text-align: center;
+            position: relative;
+            animation: fadeInDown 0.8s ease-out;
+        }
 
-if not defined OWNER goto :no_gh
+        .title-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
 
-echo Depot GitHub detecte : %OWNER%/%REPO%
+        .title-japanese {
+            font-family: 'Noto Serif JP', serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #2B2B2B;
+            letter-spacing: 0.3rem;
+        }
 
-REM ==========================
-REM 3) Creer le repertoire local
-REM ==========================
-mkdir "%REPO%"
-cd "%REPO%" || goto :eof
+        .title-french {
+            font-size: 1.2rem;
+            color: #666;
+            font-style: italic;
+            letter-spacing: 0.1rem;
+        }
 
-git init
+        .subtitle {
+            color: #999;
+            font-size: 0.95rem;
+            max-width: 500px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
 
-REM ==========================
-REM 4) Creer index.html avec le presse-papier (meme vide)
-REM ==========================
-powershell -Command "Get-Clipboard | Out-File -Encoding utf8 index.html"
+        .main-content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 2rem 4rem;
+        }
 
-git add index.html
-git commit -m "Initial commit"
+        .question-card {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 
+                0 10px 40px rgba(0, 0, 0, 0.03),
+                0 2px 10px rgba(0, 0, 0, 0.06);
+            animation: slideIn 0.5s ease-out;
+            position: relative;
+            border: 1px solid rgba(220, 20, 60, 0.08);
+        }
 
-git branch -M main
+        .question-card::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: -1px;
+            right: -1px;
+            bottom: -1px;
+            background: linear-gradient(45deg, transparent, rgba(220, 20, 60, 0.1), transparent);
+            border-radius: 20px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: -1;
+        }
 
-REM ==========================
-REM 5) Creer le depot GitHub et pousser main
-REM ==========================
-gh repo create "%OWNER%/%REPO%" --public --source=. --remote=origin --push
-if errorlevel 1 goto :gh_error
+        .question-card:hover::before {
+            opacity: 1;
+        }
 
-REM ==========================
-REM 6) Activer GitHub Pages sur main
-REM ==========================
-echo Activation de GitHub Pages sur la branche main...
+        .progress-container {
+            margin-bottom: 2rem;
+        }
 
-REM Tentative de creation
-gh api -X POST "repos/%OWNER%/%REPO%/pages" -f "source[branch]=main" -f "source[path]=/"
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+        }
 
-REM Si echec (deja actif), on met a jour
-if errorlevel 1 (
-  gh api -X PUT "repos/%OWNER%/%REPO%/pages" -f "source[branch]=main" -f "source[path]=/"
-)
+        .dimension-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.3rem 1rem;
+            background: linear-gradient(135deg, rgba(220, 20, 60, 0.08), rgba(255, 107, 107, 0.05));
+            border-radius: 20px;
+            border: 1px solid rgba(220, 20, 60, 0.1);
+        }
 
-REM ==========================
-REM 7) Ouvrir l'onglet Actions du depot
-REM ==========================
-start "" "https://github.com/%OWNER%/%REPO%/actions"
+        .dimension-kanji {
+            font-family: 'Noto Serif JP', serif;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #DC143C;
+        }
 
-goto :eof
+        .dimension-name {
+            font-size: 0.9rem;
+            color: #666;
+            font-weight: 600;
+        }
 
-:usage
-echo Usage: %~nx0 nom-du-depot
-exit /b 1
+        .question-counter {
+            color: #999;
+            font-size: 0.9rem;
+        }
 
-:no_gh
-echo Erreur: impossible de recuperer le login GitHub.
-echo Verifie que gh est installe et que tu es connecte:  gh auth login
-exit /b 1
+        .progress-bar {
+            height: 4px;
+            background: #F0F0F0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
 
-:gh_error
-echo Erreur pendant gh repo create ou le push initial.
-exit /b 1
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #DC143C, #FF6B6B);
+            border-radius: 10px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
 
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 30%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4));
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .question-text {
+            font-size: 1.4rem;
+            color: #2B2B2B;
+            margin: 2.5rem 0;
+            line-height: 1.8;
+            font-weight: 400;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .option-button {
+            padding: 1.2rem 1.5rem;
+            background: white;
+            border: 2px solid #E0E0E0;
+            border-radius: 12px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: 'Crimson Text', serif;
+            font-size: 1.05rem;
+            color: #444;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(220, 20, 60, 0.05), transparent);
+            transition: left 0.5s;
+        }
+
+        .option-button:hover {
+            transform: translateX(8px);
+            border-color: #DC143C;
+            background: linear-gradient(135deg, #FFF, #FFFAFA);
+            box-shadow: 0 4px 12px rgba(220, 20, 60, 0.1);
+        }
+
+        .option-button:hover::before {
+            left: 100%;
+        }
+
+        .option-button:hover .option-icon {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .option-icon {
+            opacity: 0;
+            transform: translateX(-10px);
+            transition: all 0.3s;
+            color: #DC143C;
+        }
+
+        .results-container {
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .overall-score {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 3rem;
+            background: linear-gradient(135deg, #FFF, #FFFAFA);
+            border-radius: 20px;
+            box-shadow: 
+                0 10px 30px rgba(220, 20, 60, 0.08),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(220, 20, 60, 0.1);
+            animation: bounceIn 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            color: #999;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1rem;
+        }
+
+        .score-value {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #DC143C, #FF6B6B);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+        }
+
+        .score-max {
+            font-size: 1.5rem;
+            color: #999;
+            font-weight: 400;
+        }
+
+        .award-icon {
+            margin-top: 1rem;
+            color: #FFD700;
+        }
+
+        .radar-section {
+            display: flex;
+            justify-content: center;
+            margin: 3rem 0;
+            padding: 2rem;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.03);
+        }
+
+        .radar-chart {
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.05));
+        }
+
+        .radar-animate {
+            animation: radarGrow 1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            transform-origin: center;
+        }
+
+        @keyframes radarGrow {
+            from {
+                transform: scale(0);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 0.8;
+            }
+        }
+
+        .point-animate {
+            animation: pointPop 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+            opacity: 0;
+        }
+
+        @keyframes pointPop {
+            from {
+                transform: scale(0);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .dimensions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .dimension-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.8rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+            border: 1px solid #F0F0F0;
+            transition: all 0.3s;
+            animation: slideUp 0.5s ease-out backwards;
+        }
+
+        .dimension-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        }
+
+        .dimension-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 1px solid #F0F0F0;
+        }
+
+        .dimension-title {
+            display: flex;
+            align-items: baseline;
+            gap: 0.8rem;
+        }
+
+        .dimension-score {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .score-bar {
+            width: 60px;
+            height: 8px;
+            background: #F0F0F0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .score-bar-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .dimension-advice {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: linear-gradient(135deg, #FAFAFA, #F5F5F5);
+            border-radius: 12px;
+            border-left: 3px solid;
+        }
+
+        .advice-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05rem;
+            margin-bottom: 0.5rem;
+            opacity: 0.7;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .advice-text {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #555;
+        }
+
+        .restart-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 3rem auto;
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #DC143C, #FF6B6B);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(220, 20, 60, 0.2);
+        }
+
+        .restart-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(220, 20, 60, 0.3);
+        }
+
+        .center-button {
+            display: flex;
+            justify-content: center;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0.3);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            70% {
+                transform: scale(0.95);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .title-japanese {
+                font-size: 2rem;
+                letter-spacing: 0.2rem;
+            }
+
+            .question-card {
+                padding: 2rem 1.5rem;
+            }
+
+            .question-text {
+                font-size: 1.2rem;
+            }
+
+            .radar-section {
+                padding: 1rem;
+            }
+
+            .dimensions-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="title-group">
+            <h1 class="title-japanese">七つのS</h1>
+            <h2 class="title-french">Les 7S du Rangement Japonais</h2>
+        </div>
+        <p class="subtitle">
+            Évaluez votre maîtrise de l'art ancestral de l'organisation japonaise
+        </p>
+    </div>
+
+    <div class="main-content">
+        <div id="questionSection" class="question-card">
+            <div class="progress-container">
+                <div class="progress-info">
+                    <div class="dimension-tag">
+                        <span id="currentDimensionKanji" class="dimension-kanji"></span>
+                        <span id="currentDimensionName" class="dimension-name"></span>
+                    </div>
+                    <span id="questionCounter" class="question-counter"></span>
+                </div>
+                <div class="progress-bar">
+                    <div id="progressFill" class="progress-fill"></div>
+                </div>
+            </div>
+
+            <h3 id="questionText" class="question-text"></h3>
+
+            <div id="optionsContainer" class="options-container"></div>
+        </div>
+
+        <div id="resultsSection" class="results-container hidden">
+            <div class="results-header">
+                <div class="overall-score">
+                    <span class="score-label">Score Global</span>
+                    <div>
+                        <span id="overallScore" class="score-value"></span>
+                        <span class="score-max">/5</span>
+                    </div>
+                    <div id="awardIcon" class="award-icon hidden">🏆</div>
+                </div>
+            </div>
+
+            <div class="radar-section">
+                <svg id="radarChart" width="300" height="300" class="radar-chart"></svg>
+            </div>
+
+            <div id="dimensionsGrid" class="dimensions-grid"></div>
+
+            <div class="center-button">
+                <button id="restartButton" class="restart-button">
+                    ↻ Recommencer l'évaluation
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration et données
+        const dimensions = [
+            { id: 'seiri', name: 'Seiri', kanji: '整理', meaning: 'Trier', color: '#DC143C' },
+            { id: 'seiton', name: 'Seiton', kanji: '整頓', meaning: 'Ranger', color: '#FF6B6B' },
+            { id: 'seiso', name: 'Seiso', kanji: '清掃', meaning: 'Nettoyer', color: '#4ECDC4' },
+            { id: 'seiketsu', name: 'Seiketsu', kanji: '清潔', meaning: 'Standardiser', color: '#95E1D3' },
+            { id: 'shitsuke', name: 'Shitsuke', kanji: '躾', meaning: 'Maintenir', color: '#3D5A80' },
+            { id: 'shitsukari', name: 'Shitsukari', kanji: '確り', meaning: 'Sécurité', color: '#EE6C4D' },
+            { id: 'shukan', name: 'Shukan', kanji: '習慣', meaning: 'Habitude', color: '#C9ADA7' }
+        ];
+
+        const questions = [
+            // SEIRI - Trier
+            {
+                dimension: 'seiri',
+                text: "À quelle fréquence triez-vous vos affaires pour éliminer l'inutile ?",
+                options: [
+                    { text: "Régulièrement (au moins une fois par mois)", value: 5 },
+                    { text: "Occasionnellement (tous les 3-4 mois)", value: 3 },
+                    { text: "Rarement (une fois par an ou moins)", value: 1 }
+                ]
+            },
+            {
+                dimension: 'seiri',
+                text: "Comment décidez-vous de garder ou jeter un objet ?",
+                options: [
+                    { text: "J'ai des critères clairs (utilité, fréquence d'usage)", value: 5 },
+                    { text: "Je décide au cas par cas, sans méthode précise", value: 3 },
+                    { text: "J'ai du mal à me séparer des objets", value: 1 }
+                ]
+            },
+            {
+                dimension: 'seiri',
+                text: "Votre espace de travail contient-il uniquement le nécessaire ?",
+                options: [
+                    { text: "Oui, uniquement l'essentiel", value: 5 },
+                    { text: "Quelques objets superflus mais bien rangés", value: 3 },
+                    { text: "Beaucoup d'objets non essentiels", value: 1 }
+                ]
+            },
+            // SEITON - Ranger
+            {
+                dimension: 'seiton',
+                text: "Chaque objet a-t-il une place définie chez vous ?",
+                options: [
+                    { text: "Oui, tout a sa place attitrée", value: 5 },
+                    { text: "La plupart des objets, mais pas tous", value: 3 },
+                    { text: "Non, les objets changent souvent de place", value: 1 }
+                ]
+            },
+            {
+                dimension: 'seiton',
+                text: "Combien de temps pour retrouver un document important ?",
+                options: [
+                    { text: "Moins d'une minute", value: 5 },
+                    { text: "Entre 1 et 5 minutes", value: 3 },
+                    { text: "Plus de 5 minutes ou je ne retrouve pas", value: 1 }
+                ]
+            },
+            {
+                dimension: 'seiton',
+                text: "Vos rangements sont-ils étiquetés ou identifiés ?",
+                options: [
+                    { text: "Oui, avec un système clair d'identification", value: 5 },
+                    { text: "Partiellement, pour les choses importantes", value: 3 },
+                    { text: "Non, je me fie à ma mémoire", value: 1 }
+                ]
+            },
+            // SEISO - Nettoyer
+            {
+                dimension: 'seiso',
+                text: "À quelle fréquence nettoyez-vous votre espace de vie/travail ?",
+                options: [
+                    { text: "Quotidiennement", value: 5 },
+                    { text: "Hebdomadairement", value: 3 },
+                    { text: "Mensuellement ou moins", value: 1 }
+                ]
+            },
+            {
+                dimension: 'seiso',
+                text: "Le nettoyage fait-il partie de votre routine ?",
+                options: [
+                    { text: "Oui, c'est intégré dans mes habitudes quotidiennes", value: 5 },
+                    { text: "Je nettoie régulièrement mais sans routine fixe", value: 3 },
+                    { text: "Je nettoie seulement quand c'est vraiment nécessaire", value: 1 }
+                ]
+            },
+            {
+                dimension: 'seiso',
+                text: "Comment maintenez-vous la propreté des équipements ?",
+                options: [
+                    { text: "Entretien préventif régulier", value: 5 },
+                    { text: "Nettoyage occasionnel", value: 3 },
+                    { text: "Seulement quand ils dysfonctionnent", value: 1 }
+                ]
+            },
+            // SEIKETSU - Standardiser
+            {
+                dimension: 'seiketsu',
+                text: "Avez-vous des procédures standardisées pour vos tâches récurrentes ?",
+                options: [
+                    { text: "Oui, des check-lists et procédures claires", value: 5 },
+                    { text: "Quelques routines informelles", value: 3 },
+                    { text: "Non, je fais différemment à chaque fois", value: 1 }
+                ]
+            },
+            {
+                dimension: 'seiketsu',
+                text: "Comment gérez-vous vos standards d'organisation ?",
+                options: [
+                    { text: "J'ai des règles écrites que je suis", value: 5 },
+                    { text: "J'ai des habitudes mentales non formalisées", value: 3 },
+                    { text: "Je n'ai pas de standards particuliers", value: 1 }
+                ]
+            },
+            {
+                dimension: 'seiketsu',
+                text: "Vos méthodes d'organisation sont-elles cohérentes ?",
+                options: [
+                    { text: "Oui, j'applique les mêmes principes partout", value: 5 },
+                    { text: "Globalement, avec quelques variations", value: 3 },
+                    { text: "Non, chaque zone a sa propre logique", value: 1 }
+                ]
+            },
+            // SHITSUKE - Maintenir
+            {
+                dimension: 'shitsuke',
+                text: "Maintenez-vous vos bonnes habitudes dans le temps ?",
+                options: [
+                    { text: "Oui, avec constance et discipline", value: 5 },
+                    { text: "La plupart du temps, avec quelques écarts", value: 3 },
+                    { text: "J'ai du mal à maintenir mes habitudes", value: 1 }
+                ]
+            },
+            {
+                dimension: 'shitsuke',
+                text: "Comment réagissez-vous face au désordre qui revient ?",
+                options: [
+                    { text: "Je corrige immédiatement", value: 5 },
+                    { text: "Je laisse s'accumuler un peu avant d'agir", value: 3 },
+                    { text: "Je procrastine jusqu'à ce que ce soit critique", value: 1 }
+                ]
+            },
+            {
+                dimension: 'shitsuke',
+                text: "Votre discipline d'organisation est-elle autonome ?",
+                options: [
+                    { text: "Oui, c'est devenu naturel", value: 5 },
+                    { text: "J'ai besoin de rappels occasionnels", value: 3 },
+                    { text: "J'ai besoin de pression externe pour m'organiser", value: 1 }
+                ]
+            },
+            // SHITSUKARI - Sécurité
+            {
+                dimension: 'shitsukari',
+                text: "Intégrez-vous la sécurité dans votre organisation ?",
+                options: [
+                    { text: "Oui, c'est une priorité dans mes aménagements", value: 5 },
+                    { text: "Je fais attention aux risques évidents", value: 3 },
+                    { text: "Je n'y pense pas vraiment", value: 1 }
+                ]
+            },
+            {
+                dimension: 'shitsukari',
+                text: "Vos espaces sont-ils sécurisés (chemins dégagés, objets stables) ?",
+                options: [
+                    { text: "Totalement, aucun risque de chute ou accident", value: 5 },
+                    { text: "Généralement sûrs avec quelques zones à risque", value: 3 },
+                    { text: "Plusieurs zones présentent des risques", value: 1 }
+                ]
+            },
+            {
+                dimension: 'shitsukari',
+                text: "Avez-vous des protocoles de sécurité pour vos activités ?",
+                options: [
+                    { text: "Oui, des procédures claires de sécurité", value: 5 },
+                    { text: "Quelques précautions de base", value: 3 },
+                    { text: "Non, j'improvise selon la situation", value: 1 }
+                ]
+            },
+            // SHUKAN - Habitude
+            {
+                dimension: 'shukan',
+                text: "Vos pratiques d'organisation sont-elles devenues des habitudes ?",
+                options: [
+                    { text: "Oui, complètement automatiques", value: 5 },
+                    { text: "En partie, je dois encore y penser", value: 3 },
+                    { text: "Non, je dois faire un effort conscient", value: 1 }
+                ]
+            },
+            {
+                dimension: 'shukan',
+                text: "Transmettez-vous vos méthodes à votre entourage ?",
+                options: [
+                    { text: "Oui, j'encourage et forme les autres", value: 5 },
+                    { text: "Parfois, quand on me le demande", value: 3 },
+                    { text: "Non, je garde mes méthodes pour moi", value: 1 }
+                ]
+            },
+            {
+                dimension: 'shukan',
+                text: "Votre organisation s'améliore-t-elle continuellement ?",
+                options: [
+                    { text: "Oui, je cherche toujours à optimiser", value: 5 },
+                    { text: "J'ajuste occasionnellement", value: 3 },
+                    { text: "Non, je reste sur mes acquis", value: 1 }
+                ]
+            }
+        ];
+
+        const adviceMap = {
+            seiri: {
+                low: "Commencez par la règle des 6 mois : si vous n'avez pas utilisé un objet depuis 6 mois, questionnez sa nécessité. Créez trois zones : garder, donner, jeter.",
+                medium: "Vous triez déjà bien ! Affinez avec la méthode KonMari : gardez uniquement ce qui vous procure de la joie ou est vraiment utile.",
+                high: "Excellent travail de tri ! Maintenez cette discipline avec un audit mensuel rapide de vos possessions."
+            },
+            seiton: {
+                low: "Définissez une place pour chaque objet avec le principe 'une place pour chaque chose'. Utilisez des étiquettes et regroupez par fréquence d'usage.",
+                medium: "Bon rangement ! Optimisez avec la règle du 'premier entré, premier visible' et créez des zones par activité.",
+                high: "Organisation exemplaire ! Considérez le rangement vertical et les solutions modulaires pour encore plus d'efficacité."
+            },
+            seiso: {
+                low: "Instaurez le nettoyage de 5 minutes : chaque jour, 5 minutes suffisent pour maintenir la propreté de base. Commencez petit.",
+                medium: "Bonne routine ! Ajoutez le principe du 'nettoyer en utilisant' : nettoyez immédiatement après usage.",
+                high: "Propreté impeccable ! Explorez les produits naturels japonais comme le vinaigre de riz pour un entretien écologique."
+            },
+            seiketsu: {
+                low: "Créez votre première check-list pour une tâche récurrente. Documentez vos meilleures pratiques progressivement.",
+                medium: "Bonne standardisation ! Créez un 'manuel personnel' avec vos procédures les plus efficaces.",
+                high: "Standards excellents ! Partagez vos méthodes et créez un système d'amélioration continue avec des revues trimestrielles."
+            },
+            shitsuke: {
+                low: "Commencez avec la règle des 21 jours : focalisez-vous sur UNE habitude pendant 21 jours avant d'en ajouter une autre.",
+                medium: "Belle discipline ! Utilisez la technique du 'chaînage' : liez vos nouvelles habitudes à des routines existantes.",
+                high: "Discipline remarquable ! Devenez mentor et inspirez votre entourage par votre exemple."
+            },
+            shitsukari: {
+                low: "Identifiez les 3 principaux risques dans votre espace et corrigez-les cette semaine. La sécurité commence par la prévention.",
+                medium: "Bonne conscience sécuritaire ! Créez une check-list mensuelle de vérification des points de sécurité.",
+                high: "Sécurité exemplaire ! Formez-vous aux premiers secours pour compléter votre approche préventive."
+            },
+            shukan: {
+                low: "Utilisez la technique des 'micro-habitudes' : commencez par des actions de 2 minutes qui deviendront naturelles.",
+                medium: "Bonnes habitudes en formation ! Utilisez un tracker d'habitudes pour visualiser votre progression.",
+                high: "Maîtrise des habitudes ! Explorez le concept de 'Kaizen' pour une amélioration continue permanente."
+            }
+        };
+
+        // État de l'application
+        let currentQuestion = 0;
+        let answers = {};
+
+        // Éléments DOM
+        const questionSection = document.getElementById('questionSection');
+        const resultsSection = document.getElementById('resultsSection');
+        const currentDimensionKanji = document.getElementById('currentDimensionKanji');
+        const currentDimensionName = document.getElementById('currentDimensionName');
+        const questionCounter = document.getElementById('questionCounter');
+        const progressFill = document.getElementById('progressFill');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const overallScore = document.getElementById('overallScore');
+        const awardIcon = document.getElementById('awardIcon');
+        const radarChart = document.getElementById('radarChart');
+        const dimensionsGrid = document.getElementById('dimensionsGrid');
+        const restartButton = document.getElementById('restartButton');
+
+        // Fonctions
+        function updateQuestion() {
+            const question = questions[currentQuestion];
+            const dimension = dimensions.find(d => d.id === question.dimension);
+            
+            currentDimensionKanji.textContent = dimension.kanji;
+            currentDimensionName.textContent = dimension.name;
+            questionCounter.textContent = `${currentQuestion + 1} / ${questions.length}`;
+            progressFill.style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+            questionText.textContent = question.text;
+            
+            optionsContainer.innerHTML = '';
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-button';
+                button.innerHTML = `
+                    <span>${option.text}</span>
+                    <span class="option-icon">→</span>
+                `;
+                button.onclick = () => handleAnswer(option.value);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function handleAnswer(value) {
+            answers[currentQuestion] = value;
+            
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                updateQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function calculateScores() {
+            const scores = {};
+            dimensions.forEach(dim => {
+                const dimQuestions = questions
+                    .map((q, idx) => ({ ...q, index: idx }))
+                    .filter(q => q.dimension === dim.id);
+                
+                const dimAnswers = dimQuestions.map(q => answers[q.index] || 0);
+                const avg = dimAnswers.length > 0 
+                    ? dimAnswers.reduce((a, b) => a + b, 0) / dimAnswers.length 
+                    : 0;
+                scores[dim.id] = avg;
+            });
+            return scores;
+        }
+
+        function getAdvice(dimension, score) {
+            const level = score < 2.5 ? 'low' : score < 4 ? 'medium' : 'high';
+            return adviceMap[dimension][level];
+        }
+
+        function drawRadarChart(scores) {
+            const size = 300;
+            const center = size / 2;
+            const radius = size * 0.35;
+            const levels = 5;
+            const angleStep = (2 * Math.PI) / dimensions.length;
+
+            radarChart.innerHTML = '';
+
+            // Gradient
+            const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+            const gradient = document.createElementNS('http://www.w3.org/2000/svg', 'radialGradient');
+            gradient.setAttribute('id', 'radarGradient');
+            
+            const stop1 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+            stop1.setAttribute('offset', '0%');
+            stop1.setAttribute('stop-color', '#DC143C');
+            stop1.setAttribute('stop-opacity', '0.6');
+            
+            const stop2 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+            stop2.setAttribute('offset', '100%');
+            stop2.setAttribute('stop-color', '#FF6B6B');
+            stop2.setAttribute('stop-opacity', '0.2');
+            
+            gradient.appendChild(stop1);
+            gradient.appendChild(stop2);
+            defs.appendChild(gradient);
+            radarChart.appendChild(defs);
+
+            // Grille de fond
+            for (let level = 0; level < levels; level++) {
+                const levelRadius = radius * ((level + 1) / levels);
+                const points = [];
+                
+                for (let i = 0; i < dimensions.length; i++) {
+                    const angle = i * angleStep - Math.PI / 2;
+                    const x = center + levelRadius * Math.cos(angle);
+                    const y = center + levelRadius * Math.sin(angle);
+                    points.push(`${x},${y}`);
+                }
+                
+                const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+                polygon.setAttribute('points', points.join(' '));
+                polygon.setAttribute('fill', 'none');
+                polygon.setAttribute('stroke', '#2B2B2B');
+                polygon.setAttribute('stroke-width', '0.5');
+                polygon.setAttribute('opacity', '0.2');
+                radarChart.appendChild(polygon);
+            }
+
+            // Lignes radiales
+            dimensions.forEach((dim, i) => {
+                const angle = i * angleStep - Math.PI / 2;
+                const x2 = center + radius * Math.cos(angle);
+                const y2 = center + radius * Math.sin(angle);
+                
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', center);
+                line.setAttribute('y1', center);
+                line.setAttribute('x2', x2);
+                line.setAttribute('y2', y2);
+                line.setAttribute('stroke', '#2B2B2B');
+                line.setAttribute('stroke-width', '0.5');
+                line.setAttribute('opacity', '0.2');
+                radarChart.appendChild(line);
+            });
+
+            // Polygone des scores
+            const dataPoints = [];
+            dimensions.forEach((dim, i) => {
+                const angle = i * angleStep - Math.PI / 2;
+                const r = (scores[dim.id] / 5) * radius;
+                const x = center + r * Math.cos(angle);
+                const y = center + r * Math.sin(angle);
+                dataPoints.push(`${x},${y}`);
+            });
+
+            const dataPolygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+            dataPolygon.setAttribute('points', dataPoints.join(' '));
+            dataPolygon.setAttribute('fill', 'url(#radarGradient)');
+            dataPolygon.setAttribute('stroke', '#DC143C');
+            dataPolygon.setAttribute('stroke-width', '2');
+            dataPolygon.setAttribute('opacity', '0.8');
+            dataPolygon.classList.add('radar-animate');
+            radarChart.appendChild(dataPolygon);
+
+            // Points
+            dimensions.forEach((dim, i) => {
+                const angle = i * angleStep - Math.PI / 2;
+                const r = (scores[dim.id] / 5) * radius;
+                const x = center + r * Math.cos(angle);
+                const y = center + r * Math.sin(angle);
+                
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', x);
+                circle.setAttribute('cy', y);
+                circle.setAttribute('r', '4');
+                circle.setAttribute('fill', '#DC143C');
+                circle.setAttribute('stroke', '#FFF');
+                circle.setAttribute('stroke-width', '2');
+                circle.classList.add('point-animate');
+                circle.style.animationDelay = `${0.5 + i * 0.1}s`;
+                radarChart.appendChild(circle);
+            });
+
+            // Labels
+            dimensions.forEach((dim, i) => {
+                const angle = i * angleStep - Math.PI / 2;
+                const labelRadius = radius + 30;
+                const x = center + labelRadius * Math.cos(angle);
+                const y = center + labelRadius * Math.sin(angle);
+                
+                const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                
+                const kanjiText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                kanjiText.setAttribute('x', x);
+                kanjiText.setAttribute('y', y - 8);
+                kanjiText.setAttribute('text-anchor', 'middle');
+                kanjiText.setAttribute('fill', '#2B2B2B');
+                kanjiText.setAttribute('font-family', 'Noto Serif JP');
+                kanjiText.setAttribute('font-weight', '700');
+                kanjiText.textContent = dim.kanji;
+                
+                const nameText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                nameText.setAttribute('x', x);
+                nameText.setAttribute('y', y + 8);
+                nameText.setAttribute('text-anchor', 'middle');
+                nameText.setAttribute('fill', '#666');
+                nameText.setAttribute('font-size', '0.8rem');
+                nameText.textContent = dim.name;
+                
+                g.appendChild(kanjiText);
+                g.appendChild(nameText);
+                radarChart.appendChild(g);
+            });
+        }
+
+        function showResults() {
+            const scores = calculateScores();
+            const overall = Object.values(scores).reduce((a, b) => a + b, 0) / dimensions.length;
+            
+            questionSection.classList.add('hidden');
+            resultsSection.classList.remove('hidden');
+            
+            overallScore.textContent = overall.toFixed(1);
+            if (overall >= 4) {
+                awardIcon.classList.remove('hidden');
+            }
+            
+            drawRadarChart(scores);
+            
+            // Créer les cartes de dimensions
+            dimensionsGrid.innerHTML = '';
+            dimensions.forEach((dim, index) => {
+                const card = document.createElement('div');
+                card.className = 'dimension-card';
+                card.style.animationDelay = `${index * 0.1}s`;
+                card.style.borderColor = `${dim.color}20`;
+                
+                card.innerHTML = `
+                    <div class="dimension-header">
+                        <div class="dimension-title">
+                            <span class="dimension-kanji" style="color: ${dim.color}">
+                                ${dim.kanji}
+                            </span>
+                            <span class="dimension-name">${dim.name}</span>
+                        </div>
+                        <div class="dimension-score">
+                            <span>${scores[dim.id].toFixed(1)}</span>
+                            <div class="score-bar">
+                                <div class="score-bar-fill" style="width: ${(scores[dim.id] / 5) * 100}%; background: ${dim.color}; transition-delay: ${index * 0.1}s"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dimension-advice" style="border-color: ${dim.color}">
+                        <div class="advice-label" style="color: ${dim.color}">
+                            ✨ Conseil Personnalisé
+                        </div>
+                        <p class="advice-text">
+                            ${getAdvice(dim.id, scores[dim.id])}
+                        </p>
+                    </div>
+                `;
+                
+                dimensionsGrid.appendChild(card);
+            });
+        }
+
+        function restart() {
+            currentQuestion = 0;
+            answers = {};
+            questionSection.classList.remove('hidden');
+            resultsSection.classList.add('hidden');
+            updateQuestion();
+        }
+
+        // Initialisation
+        restartButton.addEventListener('click', restart);
+        updateQuestion();
+    </script>
+</body>
+</html>
